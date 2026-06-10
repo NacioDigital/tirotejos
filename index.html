@@ -185,7 +185,7 @@ incidents.forEach(inc => {
   tl.appendChild(row);
 });
 
-const enviarAlcada = () => {
+(const enviarAlcada = () => {
   const de = document.documentElement;
   const db = document.body;
   const alcada = Math.max(de.scrollHeight, de.offsetHeight, db.scrollHeight, db.offsetHeight);
@@ -197,6 +197,30 @@ if (typeof ResizeObserver !== 'undefined') {
 } else {
   window.addEventListener('load', enviarAlcada);
   window.addEventListener('resize', enviarAlcada);
+}
+</script>
+</body>
+</html>) per a aquest text:
+
+let ultimaAltura = 0;
+
+function enviarAltura() {
+  // Mesurem NOMÉS el body (el contingut), no el documentElement.
+  const h = Math.ceil(document.body.getBoundingClientRect().height);
+  if (h === ultimaAltura) return;          // evita missatges redundants
+  ultimaAltura = h;
+  window.parent.postMessage({ tipus: 'resize-iframe-tirotejos', alçada: h }, '*');
+}
+
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(enviarAltura).observe(document.body);  // sense setTimeout
+} else {
+  window.addEventListener('load', enviarAltura);
+  window.addEventListener('resize', enviarAltura);
+}
+// Xarxa de seguretat per a assets que carreguen tard
+window.addEventListener('load', enviarAltura);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(enviarAltura);
 }
 </script>
 </body>
